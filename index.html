@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة العملاء والإيرادات</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f5f6fa;color:#1a1a2e;direction:rtl}
+.header{background:#1a1a2e;color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:18px;font-weight:600}
+.header .sub{font-size:12px;opacity:0.6;margin-top:2px}
+.sheets-indicator{display:flex;align-items:center;gap:8px;font-size:12px;background:rgba(255,255,255,0.1);padding:6px 12px;border-radius:20px}
+.sheets-indicator .dot{width:8px;height:8px;border-radius:50%;background:#1D9E75}
+.container{max-width:1100px;margin:0 auto;padding:24px 16px}
+.tabs{display:flex;gap:4px;margin-bottom:24px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+.tab{flex:1;padding:10px;font-size:13px;cursor:pointer;border-radius:8px;border:none;background:none;color:#666;font-family:inherit;transition:all 0.2s}
+.tab.active{background:#1a1a2e;color:#fff;font-weight:500}
+.section{display:none}.section.active{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,0.08);margin-bottom:0}
+.card h3{font-size:15px;font-weight:600;margin-bottom:16px;color:#1a1a2e;display:flex;align-items:center;gap:8px}
+.metric{background:#f8f9ff;border-radius:10px;padding:16px;text-align:center}
+.metric .val{font-size:22px;font-weight:700;color:#1a1a2e}
+.metric .lbl{font-size:11px;color:#888;margin-top:4px}
+label{font-size:13px;color:#555;display:block;margin-bottom:5px;font-weight:500}
+input,select{width:100%;padding:9px 12px;font-size:13px;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;color:#1a1a2e;font-family:inherit;transition:border 0.2s;outline:none}
+input:focus,select:focus{border-color:#3266ad}
+.row{margin-bottom:14px}
+.btn{padding:9px 18px;font-size:13px;border:1.5px solid #e5e7eb;border-radius:8px;cursor:pointer;background:#fff;color:#1a1a2e;font-family:inherit;transition:all 0.2s}
+.btn:hover{background:#f5f6fa}
+.btn.primary{background:#1a1a2e;color:#fff;border-color:#1a1a2e}
+.btn.primary:hover{background:#2d2d4e}
+.btn.green{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.btn.green:hover{background:#0f6e56}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-green{background:#dcfce7;color:#166534}
+.badge-amber{background:#fef3c7;color:#92400e}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-teal{background:#d1fae5;color:#065f46}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:right;padding:10px 12px;border-bottom:2px solid #f0f0f0;color:#888;font-weight:600;font-size:12px;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #f5f5f5;color:#1a1a2e;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+.sep{border:none;border-top:1px solid #f0f0f0;margin:16px 0}
+.flex-end{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.hint{font-size:11px;color:#aaa;margin-top:4px}
+.empty{text-align:center;padding:40px;color:#aaa;font-size:14px}
+.month-grid{display:grid;grid-template-columns:100px 60px 1fr 1fr 1fr 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #f5f5f5;font-size:13px}
+.month-hdr{font-size:11px;color:#888;font-weight:600;padding-bottom:8px;border-bottom:2px solid #f0f0f0}
+.alert{border-radius:8px;padding:12px 16px;font-size:13px;margin-top:12px}
+.alert-info{background:#eff6ff;color:#1d4ed8}
+.alert-success{background:#f0fdf4;color:#166534}
+.alert-error{background:#fef2f2;color:#dc2626}
+.cost-add{display:flex;gap:8px;align-items:flex-end}
+.cost-add>div{flex:1}
+.sheets-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:12px;font-weight:500}
+.tag-sent{background:#dcfce7;color:#166534}
+.tag-error{background:#fee2e2;color:#dc2626;cursor:pointer}
+.tag-pending{background:#f3f4f6;color:#6b7280}
+.section-gap{display:flex;flex-direction:column;gap:16px}
+@media(max-width:600px){.grid2,.grid3,.grid4{grid-template-columns:1fr}.tabs{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header h1">نظام إدارة العملاء والإيرادات</div>
+    <div class="sub">تتبع العقود · الخصومات · التوزيع الشهري · الربحية</div>
+  </div>
+  <div class="sheets-indicator">
+    <div class="dot"></div>
+    مرتبط بـ Google Sheets
+  </div>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('add')">➕ إضافة عميل</button>
+    <button class="tab" onclick="switchTab('clients')">👥 العملاء <span id="cnt" style="font-size:11px;background:rgba(0,0,0,0.1);padding:1px 6px;border-radius:10px">0</span></button>
+    <button class="tab" onclick="switchTab('monthly')">📅 التوزيع الشهري</button>
+    <button class="tab" onclick="switchTab('dashboard')">📊 لوحة التحليل</button>
+  </div>
+
+  <!-- إضافة عميل -->
+  <div id="sec-add" class="section active">
+    <div class="section-gap">
+      <div class="grid2">
+        <div class="card">
+          <h3>👤 بيانات العميل</h3>
+          <div class="row"><label>اسم العميل</label><input id="cname" placeholder="أدخل اسم العميل"/></div>
+          <div class="row"><label>تاريخ بداية العقد</label><input id="cstart" type="date"/></div>
+          <div class="grid2">
+            <div class="row"><label>مدة التعاقد (شهر)</label><input id="cdur" type="number" min="1" max="12" value="1"/></div>
+            <div class="row"><label>القسم / الخدمة</label><input id="cdept" placeholder="مثال: تسويق"/></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>💳 بيانات الدفع</h3>
+          <div class="row">
+            <label>طريقة الدفع</label>
+            <select id="cpaytype" onchange="togglePayFields()">
+              <option value="cash">كاش مقدم</option>
+              <option value="installment">تقسيط مباشر</option>
+              <option value="tabby">تابي</option>
+              <option value="tamara">تمارا</option>
+            </select>
+          </div>
+          <div class="row"><label>المبلغ الإجمالي (ر.س)</label><input id="ctotal" type="number" placeholder="0"/></div>
+          <div class="row" id="installment-row" style="display:none">
+            <label>نسبة عمولة التقسيط (%)</label>
+            <input id="cinstper" type="number" value="0" step="0.1"/>
+          </div>
+          <div class="row" id="gateway-row" style="display:none">
+            <label>نسبة عمولة وسيلة الدفع (%)</label>
+            <input id="cgwper" type="number" value="5" step="0.1"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💰 عمولات فريق المبيعات</h3>
+        <div id="sales-team">
+          <div class="sales-entry grid3" style="gap:10px;margin-bottom:10px">
+            <div><label>اسم الموظف</label><input class="s-name" placeholder="الاسم"/></div>
+            <div><label>النسبة (%)</label><input class="s-pct" type="number" value="5" step="0.1" min="0"/></div>
+            <div style="display:flex;align-items:flex-end"><button class="btn sm" onclick="removeSales(this)">🗑</button></div>
+          </div>
+        </div>
+        <button class="btn sm" onclick="addSales()">+ إضافة موظف</button>
+      </div>
+
+      <div class="card">
+        <h3>🏢 تكاليف الأقسام</h3>
+        <p class="hint" style="margin-bottom:12px">أضف تكلفة كل قسم يشارك في تقديم الخدمة لهذا العميل</p>
+        <div id="dept-costs"></div>
+        <div class="cost-add" style="margin-top:10px">
+          <div><label>القسم</label><input id="d-name" placeholder="مثال: عمليات"/></div>
+          <div><label>التكلفة (ر.س)</label><input id="d-cost" type="number" placeholder="0"/></div>
+          <div style="display:flex;align-items:flex-end"><button class="btn green sm" onclick="addDeptCost()">+</button></div>
+        </div>
+      </div>
+
+      <div class="flex-end">
+        <button class="btn primary" id="save-btn" onclick="addClient()">💾 حفظ وإرسال لـ Google Sheets</button>
+      </div>
+      <div id="add-msg"></div>
+    </div>
+  </div>
+
+  <!-- العملاء -->
+  <div id="sec-clients" class="section">
+    <div class="card" style="overflow-x:auto">
+      <div id="clients-table"><p class="empty">لا يوجد عملاء بعد.</p></div>
+    </div>
+  </div>
+
+  <!-- التوزيع الشهري -->
+  <div id="sec-monthly" class="section">
+    <div class="card" style="margin-bottom:16px">
+      <div class="row"><label>اختر العميل</label>
+        <select id="monthly-select" onchange="renderMonthly()"><option value="">-- اختر عميلاً --</option></select>
+      </div>
+    </div>
+    <div id="monthly-content"></div>
+  </div>
+
+  <!-- لوحة التحليل -->
+  <div id="sec-dashboard" class="section">
+    <div id="dashboard-content"><p class="empty" style="background:#fff;border-radius:12px;padding:40px">أضف عملاء لعرض التحليل</p></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const SHEETS_URL = "https://script.google.com/macros/s/AKfycbyj5jpUeowRLkJARjlaxPTlkxbhpS6NzHOtP9O4aOmLD8K53oLR0PKrlfPV01uTFzJK/exec";
+const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+let clients = [];
+let deptCosts = [];
+let chartInstance = null;
+
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((b,i)=>{const ts=['add','clients','monthly','dashboard'];b.classList.toggle('active',ts[i]===t)});
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+t).classList.add('active');
+  if(t==='clients') renderClients();
+  if(t==='monthly') renderMonthlySelect();
+  if(t==='dashboard') renderDashboard();
+}
+
+function togglePayFields() {
+  const v = document.getElementById('cpaytype').value;
+  document.getElementById('installment-row').style.display = v==='installment'?'block':'none';
+  document.getElementById('gateway-row').style.display = (v==='tabby'||v==='tamara')?'block':'none';
+  if(v==='tabby') document.getElementById('cgwper').value=5;
+  if(v==='tamara') document.getElementById('cgwper').value=4.5;
+}
+
+function addSales() {
+  const d=document.createElement('div');
+  d.className='sales-entry grid3';
+  d.style='gap:10px;margin-bottom:10px';
+  d.innerHTML='<div><label>اسم الموظف</label><input class="s-name" placeholder="الاسم"/></div><div><label>النسبة (%)</label><input class="s-pct" type="number" value="5" step="0.1" min="0"/></div><div style="display:flex;align-items:flex-end"><button class="btn sm" onclick="removeSales(this)">🗑</button></div>';
+  document.getElementById('sales-team').appendChild(d);
+}
+
+function removeSales(btn) {
+  if(document.querySelectorAll('.sales-entry').length>1) btn.closest('.sales-entry').remove();
+}
+
+function addDeptCost() {
+  const n=document.getElementById('d-name').value.trim();
+  const c=parseFloat(document.getElementById('d-cost').value)||0;
+  if(!n) return;
+  deptCosts.push({name:n,cost:c});
+  renderDeptCosts();
+  document.getElementById('d-name').value='';
+  document.getElementById('d-cost').value='';
+}
+
+function removeDeptCost(i){deptCosts.splice(i,1);renderDeptCosts();}
+
+function renderDeptCosts() {
+  const el=document.getElementById('dept-costs');
+  if(!deptCosts.length){el.innerHTML='';return;}
+  el.innerHTML=deptCosts.map((d,i)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f5f5f5;font-size:13px">
+      <span>${d.name}</span>
+      <span style="display:flex;align-items:center;gap:10px">
+        <strong>${d.cost.toLocaleString('ar-SA')} ر.س</strong>
+        <button class="btn sm" onclick="removeDeptCost(${i})">✕</button>
+      </span>
+    </div>`).join('');
+}
+
+async function sendToSheets(client) {
+  const totalDeptCost = client.deptCosts.reduce((a,d)=>a+d.cost,0);
+  const payload = {
+    name:client.name, dept:client.dept, start:client.start,
+    dur:client.dur, paytype:client.paytype, total:client.total,
+    salesComm:client.salesComm, gwComm:client.gwComm,
+    instComm:client.instComm, totalDeductions:client.totalDeductions,
+    netAmount:client.netAmount, monthlyNet:client.monthlyNet,
+    totalDeptCost,
+    months:client.months.map(m=>({monthName:MONTHS_AR[m.month],year:m.year,amount:parseFloat(m.amount.toFixed(2))}))
+  };
+  const res = await fetch(SHEETS_URL, {method:'POST', body:JSON.stringify(payload)});
+  const data = await res.json();
+  return data.success;
+}
+
+async function addClient() {
+  const name=document.getElementById('cname').value.trim();
+  const start=document.getElementById('cstart').value;
+  const dur=parseInt(document.getElementById('cdur').value)||1;
+  const dept=document.getElementById('cdept').value.trim();
+  const paytype=document.getElementById('cpaytype').value;
+  const total=parseFloat(document.getElementById('ctotal').value)||0;
+  const instPer=parseFloat(document.getElementById('cinstper').value)||0;
+  const gwPer=parseFloat(document.getElementById('cgwper').value)||0;
+
+  if(!name||!start||!total){showMsg('يرجى تعبئة الاسم وتاريخ البداية والمبلغ الإجمالي','error');return;}
+
+  const salesEntries=Array.from(document.querySelectorAll('.sales-entry')).map(e=>({
+    name:e.querySelector('.s-name').value.trim()||'موظف',
+    pct:parseFloat(e.querySelector('.s-pct').value)||0
+  })).filter(s=>s.pct>0);
+
+  const totalSalesPct=salesEntries.reduce((a,s)=>a+s.pct,0);
+  const salesComm=total*totalSalesPct/100;
+  const gwComm=(paytype==='tabby'||paytype==='tamara')?total*gwPer/100:0;
+  const instComm=paytype==='installment'?total*instPer/100:0;
+  const totalDeductions=salesComm+gwComm+instComm;
+  const netAmount=total-totalDeductions;
+  const monthlyNet=netAmount/dur;
+
+  const startDate=new Date(start);
+  const months=[];
+  for(let i=0;i<dur;i++){
+    const d=new Date(startDate);d.setMonth(d.getMonth()+i);
+    months.push({month:d.getMonth(),year:d.getFullYear(),amount:monthlyNet});
+  }
+
+  const client={
+    id:Date.now(),name,start,dur,dept,paytype,total,
+    instPer,gwPer,salesEntries,totalSalesPct,
+    salesComm,gwComm,instComm,totalDeductions,
+    netAmount,monthlyNet,months,
+    deptCosts:[...deptCosts],sheetsStatus:'sending'
+  };
+
+  clients.push(client);
+  document.getElementById('cnt').textContent=clients.length;
+
+  const btn=document.getElementById('save-btn');
+  btn.disabled=true;btn.textContent='⏳ جاري الإرسال...';
+  showMsg('جاري الإرسال إلى Google Sheets...','info');
+
+  try {
+    const ok=await sendToSheets(client);
+    client.sheetsStatus=ok?'sent':'error';
+    if(ok) showMsg(`✅ تم حفظ "${name}" وإرساله لـ Google Sheets! الصافي الشهري: ${monthlyNet.toLocaleString('ar-SA',{maximumFractionDigits:2})} ر.س`,'success');
+    else showMsg('تم الحفظ محلياً لكن فشل الإرسال — تحقق من إعدادات النشر في Apps Script','error');
+  } catch(e) {
+    client.sheetsStatus='error';
+    showMsg('تم الحفظ محلياً — تعذر الوصول لـ Google Sheets. تأكد أن النشر على "Anyone"','error');
+  }
+
+  btn.disabled=false;btn.textContent='💾 حفظ وإرسال لـ Google Sheets';
+  deptCosts=[];renderDeptCosts();
+  ['cname','cstart','cdept','ctotal'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cdur').value='1';
+}
+
+function showMsg(txt,type){
+  const map={info:'alert-info',success:'alert-success',error:'alert-error'};
+  document.getElementById('add-msg').innerHTML=`<div class="alert ${map[type]}">${txt}</div>`;
+  if(type==='success') setTimeout(()=>document.getElementById('add-msg').innerHTML='',5000);
+}
+
+async function retrySend(id){
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  c.sheetsStatus='sending';renderClients();
+  try{const ok=await sendToSheets(c);c.sheetsStatus=ok?'sent':'error';}catch(e){c.sheetsStatus='error';}
+  renderClients();
+}
+
+function renderClients(){
+  const el=document.getElementById('clients-table');
+  if(!clients.length){el.innerHTML='<p class="empty">لا يوجد عملاء بعد.</p>';return;}
+  const pL={cash:'كاش',installment:'تقسيط',tabby:'تابي',tamara:'تمارا'};
+  const pB={cash:'badge-blue',installment:'badge-amber',tabby:'badge-green',tamara:'badge-green'};
+  el.innerHTML=`<table>
+  <thead><tr><th>العميل</th><th>البداية</th><th>المدة</th><th>الدفع</th><th>الإجمالي</th><th>الخصومات</th><th>الصافي</th><th>شهري</th><th>Sheets</th><th></th></tr></thead>
+  <tbody>${clients.map(c=>{
+    const st=c.sheetsStatus==='sent'?'<span class="sheets-tag tag-sent">✓ في الشيت</span>':c.sheetsStatus==='error'?`<span class="sheets-tag tag-error" onclick="retrySend(${c.id})">↻ إعادة</span>`:'<span class="sheets-tag tag-pending">...</span>';
+    return`<tr>
+      <td><strong>${c.name}</strong>${c.dept?`<br><small style="color:#888">${c.dept}</small>`:''}</td>
+      <td>${c.start}</td><td style="text-align:center">${c.dur}</td>
+      <td><span class="badge ${pB[c.paytype]||'badge-blue'}">${pL[c.paytype]||c.paytype}</span></td>
+      <td>${c.total.toLocaleString('ar-SA',{maximumFractionDigits:0})}</td>
+      <td style="color:#dc2626">${c.totalDeductions.toLocaleString('ar-SA',{maximumFractionDigits:0})}</td>
+      <td style="color:#166534;font-weight:600">${c.netAmount.toLocaleString('ar-SA',{maximumFractionDigits:0})}</td>
+      <td>${c.monthlyNet.toLocaleString('ar-SA',{maximumFractionDigits:0})}</td>
+      <td>${st}</td>
+      <td><button class="btn sm" style="color:#dc2626" onclick="deleteClient(${c.id})">🗑</button></td>
+    </tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function deleteClient(id){clients=clients.filter(c=>c.id!==id);document.getElementById('cnt').textContent=clients.length;renderClients();}
+
+function renderMonthlySelect(){
+  const sel=document.getElementById('monthly-select');
+  sel.innerHTML='<option value="">-- اختر عميلاً --</option>'+clients.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+}
+
+function renderMonthly(){
+  const id=parseInt(document.getElementById('monthly-select').value);
+  const el=document.getElementById('monthly-content');
+  if(!id){el.innerHTML='';return;}
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  const totalDeptCost=c.deptCosts.reduce((a,d)=>a+d.cost,0);
+  const mdc=totalDeptCost/c.dur;
+
+  let html=`<div class="section-gap">
+  <div class="card"><h3>${c.name} — ملخص العقد</h3>
+  <div class="grid4">
+    <div class="metric"><div class="val">${c.total.toLocaleString('ar-SA',{maximumFractionDigits:0})}</div><div class="lbl">الإجمالي</div></div>
+    <div class="metric"><div class="val" style="color:#dc2626">${c.totalDeductions.toLocaleString('ar-SA',{maximumFractionDigits:0})}</div><div class="lbl">الخصومات</div></div>
+    <div class="metric"><div class="val" style="color:#166534">${c.netAmount.toLocaleString('ar-SA',{maximumFractionDigits:0})}</div><div class="lbl">الصافي</div></div>
+    <div class="metric"><div class="val">${c.monthlyNet.toLocaleString('ar-SA',{maximumFractionDigits:0})}</div><div class="lbl">شهرياً</div></div>
+  </div></div>
+  <div class="card">
+    <h3>التفاصيل الشهرية</h3>
+    <div class="month-grid month-hdr"><span>الشهر</span><span>السنة</span><span>الإيراد الصافي</span><span>تكلفة أقسام</span><span>الربح</span><span>نسبة الربح</span></div>
+    ${c.months.map(m=>{
+      const p=m.amount-mdc;
+      const pct=m.amount>0?(p/m.amount*100):0;
+      return`<div class="month-grid"><span><strong>${MONTHS_AR[m.month]}</strong></span><span>${m.year}</span><span style="color:#166534">${m.amount.toLocaleString('ar-SA',{maximumFractionDigits:0})}</span><span style="color:#dc2626">${mdc.toLocaleString('ar-SA',{maximumFractionDigits:0})}</span><span style="font-weight:600;color:${p>=0?'#166534':'#dc2626'}">${p.toLocaleString('ar-SA',{maximumFractionDigits:0})}</span><span><span class="badge ${pct>=30?'badge-green':pct>=10?'badge-amber':'badge-red'}">${pct.toFixed(1)}%</span></span></div>`;
+    }).join('')}
+  </div>`;
+
+  if(c.salesEntries.length||c.gwComm>0||c.instComm>0){
+    html+=`<div class="card"><h3>تفاصيل الخصومات</h3><table>`;
+    if(c.salesComm>0) html+=`<tr><td>عمولات المبيعات (${c.totalSalesPct.toFixed(1)}%)</td><td style="color:#dc2626">${c.salesComm.toLocaleString('ar-SA',{maximumFractionDigits:2})} ر.س</td></tr>`;
+    if(c.gwComm>0) html+=`<tr><td>عمولة ${c.paytype==='tabby'?'تابي':'تمارا'} (${c.gwPer}%)</td><td style="color:#dc2626">${c.gwComm.toLocaleString('ar-SA',{maximumFractionDigits:2})} ر.س</td></tr>`;
+    if(c.instComm>0) html+=`<tr><td>عمولة التقسيط (${c.instPer}%)</td><td style="color:#dc2626">${c.instComm.toLocaleString('ar-SA',{maximumFractionDigits:2})} ر.س</td></tr>`;
+    html+=`<tr style="border-top:2px solid #f0f0f0"><td><strong>الإجمالي</strong></td><td style="color:#dc2626;font-weight:700">${c.totalDeductions.toLocaleString('ar-SA',{maximumFractionDigits:2})} ر.س</td></tr></table></div>`;
+  }
+
+  if(c.deptCosts.length){
+    html+=`<div class="card"><h3>تكاليف الأقسام</h3><table>
+    <thead><tr><th>القسم</th><th>الإجمالي</th><th>شهرياً</th></tr></thead>
+    <tbody>${c.deptCosts.map(d=>`<tr><td>${d.name}</td><td>${d.cost.toLocaleString('ar-SA',{maximumFractionDigits:0})} ر.س</td><td style="color:#888">${(d.cost/c.dur).toLocaleString('ar-SA',{maximumFractionDigits:0})} ر.س</td></tr>`).join('')}
+    <tr style="border-top:2px solid #f0f0f0"><td><strong>الإجمالي</strong></td><td><strong>${totalDeptCost.toLocaleString('ar-SA',{maximumFractionDigits:0})} ر.س</strong></td><td style="color:#888">${mdc.toLocaleString('ar-SA',{maximumFractionDigits:0})} ر.س</td></tr>
+    </tbody></table></div>`;
+  }
+
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+function renderDashboard(){
+  const el=document.getElementById('dashboard-content');
+  if(!clients.length){el.innerHTML='<p class="empty" style="background:#fff;border-radius:12px;padding:40px">أضف عملاء لعرض التحليل</p>';return;}
+
+  const tR=clients.reduce((a,c)=>a+c.total,0);
+  const tD=clients.reduce((a,c)=>a+c.totalDeductions,0);
+  const tN=clients.reduce((a,c)=>a+c.netAmount,0);
+  const tC=clients.reduce((a,c)=>a+c.deptCosts.reduce((b,d)=>b+d.cost,0),0);
+  const tP=tN-tC;
+  const pm=tR>0?(tP/tR*100):0;
+  const sentCount=clients.filter(c=>c.sheetsStatus==='sent').length;
+
+  const mMap={};
+  clients.forEach(c=>c.months.forEach(m=>{
+    const k=`${m.year}-${String(m.month+1).padStart(2,'0')}`;
+    if(!mMap[k])mMap[k]={r:0,l:`${MONTHS_AR[m.month]} ${m.year}`};
+    mMap[k].r+=m.amount;
+  }));
+  const sm=Object.keys(mMap).sort();
+
+  if(chartInstance){chartInstance.destroy();chartInstance=null;}
+
+  el.innerHTML=`<div class="section-gap">
+  <div class="grid4">
+    <div class="metric"><div class="val">${tR.toLocaleString('ar-SA',{maximumFractionDigits:0})}</div><div class="lbl">إجمالي الإيرادات</div></div>
+    <div class="metric"><div class="val" style="color:#dc2626">${tD.toLocaleString('ar-SA',{maximumFractionDigits:0})}</div><div class="lbl">إجمالي الخصومات</div></div>
+    <div class="metric"><div class="val" style="color:#166534">${tN.toLocaleString('ar-SA',{maximumFractionDigits:0})}</div><div class="lbl">الصافي بعد الخصومات</div></div>
+    <div class="metric"><div class="val" style="color:${tP>=0?'#166534':'#dc2626'}">${tP.toLocaleString('ar-SA',{maximumFractionDigits:0})}</div><div class="lbl">صافي الربح (${pm.toFixed(1)}%)</div></div>
+  </div>
+  <div style="background:#f0fdf4;border-radius:10px;padding:12px 16px;font-size:13px;color:#166534">
+    ✅ تم إرسال ${sentCount} من ${clients.length} عميل إلى Google Sheets
+  </div>
+  ${sm.length>0?`<div class="card"><h3>الإيراد الشهري المتوقع</h3><div style="position:relative;width:100%;height:${Math.max(200,sm.length*40+80)}px"><canvas id="mchart" role="img" aria-label="مخطط الإيراد الشهري">الإيراد الشهري</canvas></div></div>`:''}
+  <div class="card" style="overflow-x:auto"><h3>ملخص الربحية لكل عميل</h3><table>
+  <thead><tr><th>العميل</th><th>الإجمالي</th><th>الخصومات</th><th>الصافي</th><th>تكلفة الأقسام</th><th>الربح</th><th>هامش الربح</th><th>Sheets</th></tr></thead>
+  <tbody>${clients.map(c=>{
+    const dc=c.deptCosts.reduce((a,d)=>a+d.cost,0);
+    const p=c.netAmount-dc;const m=c.total>0?(p/c.total*100):0;
+    const st=c.sheetsStatus==='sent'?'<span class="sheets-tag tag-sent">✓</span>':c.sheetsStatus==='error'?`<span class="sheets-tag tag-error" onclick="retrySend(${c.id})">↻</span>`:'<span class="sheets-tag tag-pending">...</span>';
+    return`<tr><td><strong>${c.name}</strong></td><td>${c.total.toLocaleString('ar-SA',{maximumFractionDigits:0})}</td><td style="color:#dc2626">${c.totalDeductions.toLocaleString('ar-SA',{maximumFractionDigits:0})}</td><td>${c.netAmount.toLocaleString('ar-SA',{maximumFractionDigits:0})}</td><td style="color:#dc2626">${dc.toLocaleString('ar-SA',{maximumFractionDigits:0})}</td><td style="font-weight:700;color:${p>=0?'#166534':'#dc2626'}">${p.toLocaleString('ar-SA',{maximumFractionDigits:0})}</td><td><span class="badge ${m>=30?'badge-green':m>=10?'badge-amber':'badge-red'}">${m.toFixed(1)}%</span></td><td>${st}</td></tr>`;
+  }).join('')}</tbody></table></div></div>`;
+
+  if(sm.length>0){
+    setTimeout(()=>{
+      const ctx=document.getElementById('mchart');
+      if(ctx) chartInstance=new Chart(ctx,{
+        type:'bar',
+        data:{labels:sm.map(k=>mMap[k].l),datasets:[{label:'الإيراد',data:sm.map(k=>Math.round(mMap[k].r)),backgroundColor:'#1D9E75',borderRadius:6}]},
+        options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>v.toLocaleString('ar-SA')}},y:{ticks:{autoSkip:false,font:{size:12}}}}}
+      });
+    },100);
+  }
+}
+</script>
+</body>
+</html>
